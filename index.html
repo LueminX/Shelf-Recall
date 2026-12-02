@@ -124,11 +124,13 @@ label{display:block;font-weight:500;font-size:14px;margin:0 0 6px}
 <main class="wrap">
   <section class="view" id="v-review">
     <h2 style="font-size:36px">Today's review</h2>
-    <p class="lede">Cards you get right move up a box and come back less often. Miss one and it returns to Box 1.</p>
+    <p class="lede" id="ruleLede">Cards you get right move up a box and come back less often. Miss one and it returns to Box 1.</p>
     <div class="box" id="box" aria-label="Leitner box"></div>
     <div class="stats" id="stats"></div>
     <div class="row" style="margin-bottom:22px">
       <select id="revBook" aria-label="Which book to review" style="width:auto;max-width:100%"></select>
+      <label for="missRule" style="margin:0 0 0 8px;font-weight:400;color:var(--mute)">When I miss a card</label>
+      <select id="missRule" style="width:auto;max-width:100%"><option value="reset">Back to Box 1</option><option value="down">Down one box</option></select>
     </div>
     <div class="stage" id="stage"></div>
   </section>
@@ -204,6 +206,9 @@ const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).sli
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return +d};
 const clone=o=>JSON.parse(JSON.stringify(o));
 
+let missRule='reset', profRef=null;
+try{const r=localStorage.getItem('shelf-recall-miss');if(r==='down'||r==='reset')missRule=r}catch(e){}
+function showRule(){$('missRule').value=missRule;$('ruleLede').textContent='Cards you get right move up a box and come back less often. Miss one and it '+(missRule==='down'?'drops back one box.':'returns to Box 1.')}
 let books=[], ready=false, mode='local', ref=null, sample=null;
 let queue=[], qi=0, shown=false, missedOnce=new Set(), tally={ok:0,miss:0}, inSession=false;
 let drafts=[], src='notes', editing=null, confirmDel=null;
@@ -256,6 +261,7 @@ async function init(){
   const id=user?await user.id().catch(()=>null):null;
   if(!db||!id){startLocal(id?null:'Sign in to sync. Saved in this browser for now');return}
   mode='db';
+  try{profRef=db.doc('data/users/'+id+'/profile');profRef.get().then(s=>{const r=s.exists&&s.data()?.missRule;if(r==='down'||r==='reset'){missRule=r;showRule()}}).catch(()=>{})}catch(e){}
   try{ref=db.doc('data/users/'+id+'/profile').collection('books')}catch(e){startLocal();return}
   const timer=setTimeout(()=>{if(!ready)setSync('Can’t reach your saved deck yet. Still trying…',true)},10000);
   let first=true;
@@ -308,7 +314,7 @@ function renderStage(){
       :`<div class="empty"><h3>All caught up</h3><p>Nothing is due right now. Read on, then add the next chapter.</p><a class="btn" href="#add" style="display:inline-flex;align-items:center">Add cards</a></div>`;
     $('go')&&($('go').onclick=startSession);return}
   if(qi>=queue.length){
-    st.innerHTML=`<div class="fc" style="text-align:center;justify-content:center"><h3 style="font-size:30px">Session done</h3><p style="margin:10px 0 0"><span class="ok"><b>${tally.ok}</b> got</span> &nbsp;·&nbsp; <span class="miss"><b>${tally.miss}</b> missed</span></p><p class="lede">Missed cards are back in Box 1 for tomorrow.</p><div class="acts" style="justify-content:center"><button id="done" style="flex:0 0 auto">Back to the box</button></div></div>`;
+    st.innerHTML=`<div class="fc" style="text-align:center;justify-content:center"><h3 style="font-size:30px">Session done</h3><p style="margin:10px 0 0"><span class="ok"><b>${tally.ok}</b> got</span> &nbsp;·&nbsp; <span class="miss"><b>${tally.miss}</b> missed</span></p><p class="lede">Missed cards are ${missRule==='down'?'down one box':'back in Box 1'} and due tomorrow.</p><div class="acts" style="justify-content:center"><button id="done" style="flex:0 0 auto">Back to the box</button></div></div>`;
     $('done').onclick=()=>{inSession=false;renderStage()};renderBox();return}
   const it=find(queue[qi].bid,queue[qi].cid);
   if(!it||!it.c){qi++;renderStage();return}
@@ -326,7 +332,7 @@ function grade(ok){
   if(it&&it.c){
     const c=it.c;
     if(ok){c.box=Math.min(N,c.box+1);c.due=today()+IV[c.box-1]*DAY;tally.ok++}
-    else{c.box=1;c.due=today()+DAY;tally.miss++;if(!missedOnce.has(c.id)){missedOnce.add(c.id);queue.push(q)}}
+    else{c.box=missRule==='down'?Math.max(1,c.box-1):1;c.due=today()+DAY;tally.miss++;if(!missedOnce.has(c.id)){missedOnce.add(c.id);queue.push(q)}}
     c.seen=(c.seen||0)+1;if(ok)c.right=(c.right||0)+1;
     save(it.b);
   }
@@ -337,6 +343,8 @@ document.addEventListener('keydown',e=>{
   if(!shown&&(e.key===' '||e.key==='Enter')){e.preventDefault();shown=true;renderStage()}
   else if(shown&&e.key==='1')grade(false);else if(shown&&e.key==='2')grade(true);
 });
+$('missRule').onchange=e=>{missRule=e.target.value==='down'?'down':'reset';showRule();try{localStorage.setItem('shelf-recall-miss',missRule)}catch(err){}if(profRef)profRef.set({missRule}).catch(()=>setSync('Couldn\u2019t save that setting just now.',true))};
+showRule();
 $('revBook').onchange=()=>{inSession=false;renderBox();renderStage()};
 
 /* ---------- add ---------- */

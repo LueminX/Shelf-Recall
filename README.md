@@ -6,7 +6,7 @@ Built as a single web page and published as a Claude artifact.
 
 ## What it does
 
-- **Review with a Leitner box.** Cards sit in six boxes reviewed every 1, 2, 4, 8, 16 and 30 days. A card you get right moves up a box and comes back less often. A card you miss goes back to Box 1.
+- **Review with a Leitner box.** Cards sit in six boxes reviewed every 1, 2, 4, 8, 16 and 30 days. A card you get right moves up a box and comes back less often. A card you miss goes back to Box 1, or, if you choose the gentler setting, drops back one box.
 - **Make cards from your notes.** Paste highlights or a summary, and Claude writes question-and-answer cards using only what's in your notes.
 - **Make cards from a chapter name.** Type a chapter, such as "Chapter 3, Collision at Cajamarca", and Claude writes cards from what it already knows about the book. It's told to say so when it doesn't know a book well rather than guess.
 - **Review every draft first.** Edit or untick any card before it's added. AI output never goes into the deck unchecked.
@@ -40,6 +40,7 @@ The review schedule comes from one line, `IV=[1,2,4,8,16,30]`, which lists the d
 - Fixed: added cards stayed on screen after saving, so a second click showed a misleading error. The cause was a screen-refresh rule that was skipped while the button had focus.
 - Added a sixth box (30 days) and replaced the hard-coded box count with a single interval list.
 - Added book covers in the library.
+- Added a setting for missed cards: back to Box 1 (classic Leitner) or down one box (gentler, so one slip doesn't erase weeks of progress).
 
 ## Running it
 
