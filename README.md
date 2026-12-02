@@ -1,0 +1,46 @@
+# Shelf Recall
+
+A Leitner-box flashcard app for non-fiction readers. After you finish a chapter, you can paste your notes or just name the chapter, and Claude drafts flashcards for you to review before they go in your box.
+
+Built as a single web page and published as a Claude artifact.
+
+## What it does
+
+- **Review with a Leitner box.** Cards sit in six boxes reviewed every 1, 2, 4, 8, 16 and 30 days. A card you get right moves up a box and comes back less often. A card you miss goes back to Box 1.
+- **Make cards from your notes.** Paste highlights or a summary, and Claude writes question-and-answer cards using only what's in your notes.
+- **Make cards from a chapter name.** Type a chapter, such as "Chapter 3, Collision at Cajamarca", and Claude writes cards from what it already knows about the book. It's told to say so when it doesn't know a book well rather than guess.
+- **Review every draft first.** Edit or untick any card before it's added. AI output never goes into the deck unchecked.
+- **Library.** Search, edit, reset or delete cards. Each book gets an automatic cloth-style cover, or you can upload a photo of the real one.
+- **Saved to your account.** Cards sync privately to each person's Claude account, with the browser as a fallback.
+
+## How it works
+
+Everything is in one file, `index.html`:
+
+| Part | Job |
+|---|---|
+| HTML | Structure: the screens, buttons and forms |
+| CSS | Look: colors, type, and the phone layout |
+| JavaScript | Behavior: the review rules, saving, and asking Claude for cards |
+
+The data is simple. A book has a title, an author, an optional cover, and a list of cards. Each card has a question, an answer, a chapter, a box number and a due date.
+
+The review schedule comes from one line, `IV=[1,2,4,8,16,30]`, which lists the days between reviews for each box. The number of boxes, the layout and the promotion rules are all worked out from that list, so adding a box means adding one number.
+
+## Design decisions
+
+- **Human in the loop.** Claude's cards are drafts until a person approves them. Chapter-based cards come from the model's memory, not the book itself, so they can be confidently wrong.
+- **Notes are more reliable than memory.** Cards made from your own notes are grounded in text you supplied. Chapter-only cards depend on how well the model knows the book.
+- **Work within the sandbox.** The page can't load images from other websites, so covers are generated automatically or uploaded, and uploads are shrunk to about 200×300 pixels so they stay small.
+- **Plan for failure.** If account storage isn't available, the app saves in the browser and says so in the header.
+
+## Changelog
+
+- First version: a five-box Leitner review, card drafting from notes or a chapter, and a library.
+- Fixed: added cards stayed on screen after saving, so a second click showed a misleading error. The cause was a screen-refresh rule that was skipped while the button had focus.
+- Added a sixth box (30 days) and replaced the hard-coded box count with a single interval list.
+- Added book covers in the library.
+
+## Running it
+
+Open the published artifact on claude.ai. The page also opens directly in a browser, where it saves locally; drafting cards with Claude needs the claude.ai version.
