@@ -10,10 +10,10 @@
 <style>
 /* VOICE everyday study tool: calm, exact, quiet
    IDEA a real Leitner box on a reading desk: five compartments of index cards, a highlighter
-   PICTURE the five-compartment box itself, card stacks sized by count, due cards highlighted
+   PICTURE six box tiles, each a ring showing its share of the cards, due counts highlighted
    COLOUR white ground, near-black ink, bookcloth indigo band, highlighter yellow for "due"
    TYPE Newsreader for titles and card faces + Inter for the working parts
-   LAYOUT indigo header band with nav; box picture full width; review card centred below; stacks on phone */
+   LAYOUT indigo header band with nav; box rings full width; review card centred below; rings 3 across on phone */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121318);--ink:light-dark(#16181d,#ecebe6);--mute:light-dark(#5b5f6d,#a3a6b3);--line:light-dark(#e2e3ea,#2b2d37);--panel:light-dark(#f6f6f9,#1a1b23);--card:light-dark(#ffffff,#1e2029);--cloth:light-dark(#2b2f6b,#9aa0f5);--band:light-dark(#2b2f6b,#1c1f4a);--hi:#ffd84d;--miss:light-dark(#a8241c,#ff8f86);--ok:light-dark(#1d6b45,#7fd6a5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -35,12 +35,16 @@ main.wrap{padding-top:32px;padding-bottom:64px}
 .view[hidden]{display:none}
 .lede{color:var(--mute);margin:6px 0 0}
 .box{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:10px;margin:22px 0 8px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.cmp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 12px 10px;display:flex;flex-direction:column;justify-content:flex-end;min-height:200px;position:relative}
-.stack{margin:0 auto 10px;width:78%;border-radius:3px 3px 1px 1px;background:repeating-linear-gradient(to top,light-dark(#e9e9f1,#2c2e3a) 0 3px,light-dark(#ffffff,#3a3d4c) 3px 5px);border:1px solid var(--line);transition:height .5s ease;position:relative}
-.stack i{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(to top,#e9c430 0 3px,var(--hi) 3px 5px);border-radius:0 0 1px 1px}
-.cmp .n{font:600 30px/1 Newsreader,Georgia,serif}
+.cmp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.cmp .top{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:22px;gap:4px}
+.cmp .top b{font-weight:600;font-size:14px}
+.ring{position:relative;width:min(100%,92px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.ring .tr{fill:none;stroke:var(--line);stroke-width:12}
+.ring .fl{fill:none;stroke:var(--cloth);stroke-width:12;transition:stroke-dasharray .5s ease}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:600 21px/1 Newsreader,Georgia,serif}
 .cmp .l{font-size:13px;color:var(--mute);line-height:1.35}
-.cmp .d{position:absolute;top:10px;left:10px;background:var(--hi);color:#1a1a1a;font-size:12px;font-weight:600;border-radius:10px;padding:1px 8px}
+.cmp .d{background:var(--hi);color:#1a1a1a;font-size:12px;font-weight:600;border-radius:10px;padding:1px 8px}
 .stats{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);font-size:14px;margin-bottom:22px}
 .stats b{color:var(--ink);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -107,7 +111,7 @@ label{display:block;font-weight:500;font-size:14px;margin:0 0 6px}
 .sync{font-size:12px;color:#c9cbf7}
 .tag{display:inline-block;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 8px;margin-left:8px;vertical-align:middle;color:var(--mute);font-family:Inter,sans-serif;font-weight:500}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){header h1{font-size:24px}header h1 span{display:none}nav{width:100%}nav a{flex:1;text-align:center;padding:10px 6px}.box{gap:6px;padding:8px;grid-template-columns:repeat(var(--nm,3),minmax(0,1fr))}.cmp{padding:8px 6px;min-height:160px}.cmp .n{font-size:24px}.cmp .l{font-size:12px}.cmp .d{left:50%;transform:translateX(-50%);top:6px}.two{grid-template-columns:minmax(0,1fr)}.book summary{grid-template-columns:56px minmax(0,1fr);gap:12px}.cov{width:56px}.dw{grid-column:2}.ci{grid-template-columns:minmax(0,1fr) auto}.ci .a2{grid-column:1/-1;grid-row:2}.ci .bx{grid-row:1;grid-column:2}.ci .acts2{grid-column:1/-1}}
+@media(max-width:600px){header h1{font-size:24px}header h1 span{display:none}nav{width:100%}nav a{flex:1;text-align:center;padding:10px 6px}.box{gap:6px;padding:8px;grid-template-columns:repeat(var(--nm,3),minmax(0,1fr))}.cmp{padding:8px 6px 10px}.ring{width:min(100%,72px)}.ring span{font-size:17px}.cmp .l{font-size:12px}.two{grid-template-columns:minmax(0,1fr)}.book summary{grid-template-columns:56px minmax(0,1fr);gap:12px}.cov{width:56px}.dw{grid-column:2}.ci{grid-template-columns:minmax(0,1fr) auto}.ci .a2{grid-column:1/-1;grid-row:2}.ci .bx{grid-row:1;grid-column:2}.ci .acts2{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -125,11 +129,12 @@ label{display:block;font-weight:500;font-size:14px;margin:0 0 6px}
   <section class="view" id="v-review">
     <h2 style="font-size:36px">Today's review</h2>
     <p class="lede" id="ruleLede">Cards you get right move up a box and come back less often. Miss one and it returns to Box 1.</p>
-    <div class="box" id="box" aria-label="Leitner box"></div>
+    <div class="row" style="margin-top:22px"><label for="revBook" style="margin:0;font-weight:400;color:var(--mute)">Showing</label>
+      <select id="revBook" style="width:auto;max-width:100%;font-weight:600"></select></div>
+    <div class="box" id="box" role="list" aria-label="Leitner box" style="margin-top:12px"></div>
     <div class="stats" id="stats"></div>
     <div class="row" style="margin-bottom:22px">
-      <select id="revBook" aria-label="Which book to review" style="width:auto;max-width:100%"></select>
-      <label for="missRule" style="margin:0 0 0 8px;font-weight:400;color:var(--mute)">When I miss a card</label>
+      <label for="missRule" style="margin:0;font-weight:400;color:var(--mute)">When I miss a card</label>
       <select id="missRule" style="width:auto;max-width:100%"><option value="reset">Back to Box 1</option><option value="down">Down one box</option></select>
     </div>
     <div class="stage" id="stage"></div>
@@ -285,10 +290,11 @@ function when(t){const d=Math.round((t-today())/DAY);return d<=0?'today':d===1?'
 /* ---------- review ---------- */
 function renderBox(){
   const f=$('revBook').value, list=allCards().filter(x=>!f||x.b.id===f);
-  const max=Math.max(8,...BOXES.map(n=>list.filter(x=>x.c.box===n).length));
+  const tot=list.length;
   $('box').innerHTML=BOXES.map(n=>{
-    const inB=list.filter(x=>x.c.box===n), due=inB.filter(x=>isDue(x.c)).length, h=inB.length?Math.max(6,Math.round(inB.length/max*110)):0;
-    return `<div class="cmp">${due?`<span class="d">${due} due</span>`:''}<div class="stack" style="height:${h}px;${h?'':'border:0'}"><i style="height:${inB.length?Math.round(due/inB.length*100):0}%"></i></div><div class="n">${inB.length}</div><div class="l">Box ${n}<br>every ${IV[n-1]===1?'day':IV[n-1]+' days'}</div></div>`}).join('');
+    const inB=list.filter(x=>x.c.box===n), due=inB.filter(x=>isDue(x.c)).length, raw=tot?inB.length/tot*100:0;
+    const pct=raw>0&&raw<1?'<1%':Math.round(raw)+'%', every='every '+(IV[n-1]===1?'day':IV[n-1]+' days');
+    return `<div class="cmp" role="listitem" aria-label="Box ${n}: ${pct} of cards, ${inB.length} card${inB.length===1?'':'s'}${due?', '+due+' due':''}, ${every}"><div class="top"><b>Box ${n}</b>${due?`<span class="d">${due} due</span>`:''}</div><div class="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/>${raw>0?`<circle class="fl" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${raw.toFixed(2)} 100"/>`:''}</svg><span>${pct}</span></div><div class="l" aria-hidden="true">${inB.length} card${inB.length===1?'':'s'}<br>${every}</div></div>`}).join('');
   const due=list.filter(x=>isDue(x.c)).length, next=list.filter(x=>!isDue(x.c)).sort((a,b)=>a.c.due-b.c.due)[0];
   $('stats').innerHTML=`<span><b>${due}</b> due now</span><span><b>${list.length}</b> cards</span><span><b>${list.filter(x=>x.c.box===N).length}</b> in Box ${N}</span>${next?`<span>Next card due <b>${when(next.c.due)}</b></span>`:''}`;
   const all=allCards().filter(x=>isDue(x.c)).length, bd=$('dueBadge');bd.hidden=!all;bd.textContent=all;
