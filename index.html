@@ -44,6 +44,7 @@ main.wrap{padding-top:32px;padding-bottom:64px}
 .ring .fl{fill:none;stroke:var(--cloth);stroke-width:12;transition:stroke-dasharray .5s ease}
 .ring span{position:absolute;inset:0;display:grid;place-items:center;font:600 21px/1 Newsreader,Georgia,serif}
 .cmp .l{font-size:13px;color:var(--mute);line-height:1.35}
+.cmp .bk{font-size:13px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;max-width:100%}
 .cmp .d{background:var(--hi);color:#1a1a1a;font-size:12px;font-weight:600;border-radius:10px;padding:1px 8px}
 .stats{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);font-size:14px;margin-bottom:22px}
 .stats b{color:var(--ink);font-weight:600}
@@ -130,7 +131,8 @@ label{display:block;font-weight:500;font-size:14px;margin:0 0 6px}
     <h2 style="font-size:36px">Today's review</h2>
     <p class="lede" id="ruleLede">Cards you get right move up a box and come back less often. Miss one and it returns to Box 1.</p>
     <div class="row" style="margin-top:22px"><label for="revBook" style="margin:0;font-weight:400;color:var(--mute)">Showing</label>
-      <select id="revBook" style="width:auto;max-width:100%;font-weight:600"></select></div>
+      <select id="revBook" style="width:auto;max-width:100%;font-weight:600"></select>
+      <button type="button" id="newBookBtn">New book +</button></div>
     <div class="box" id="box" role="list" aria-label="Leitner box" style="margin-top:12px"></div>
     <div class="stats" id="stats"></div>
     <div class="row" style="margin-bottom:22px">
@@ -290,11 +292,11 @@ function when(t){const d=Math.round((t-today())/DAY);return d<=0?'today':d===1?'
 /* ---------- review ---------- */
 function renderBox(){
   const f=$('revBook').value, list=allCards().filter(x=>!f||x.b.id===f);
-  const tot=list.length;
+  const tot=list.length, bname=f?(books.find(b=>b.id===f)?.title||'This book'):'All books';
   $('box').innerHTML=BOXES.map(n=>{
     const inB=list.filter(x=>x.c.box===n), due=inB.filter(x=>isDue(x.c)).length, raw=tot?inB.length/tot*100:0;
     const pct=raw>0&&raw<1?'<1%':Math.round(raw)+'%', every='every '+(IV[n-1]===1?'day':IV[n-1]+' days');
-    return `<div class="cmp" role="listitem" aria-label="Box ${n}: ${pct} of cards, ${inB.length} card${inB.length===1?'':'s'}${due?', '+due+' due':''}, ${every}"><div class="top"><b>Box ${n}</b>${due?`<span class="d">${due} due</span>`:''}</div><div class="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/>${raw>0?`<circle class="fl" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${raw.toFixed(2)} 100"/>`:''}</svg><span>${pct}</span></div><div class="l" aria-hidden="true">${inB.length} card${inB.length===1?'':'s'}<br>${every}</div></div>`}).join('');
+    return `<div class="cmp" role="listitem" aria-label="Box ${n}: ${pct} of ${esc(bname)} cards, ${inB.length} card${inB.length===1?'':'s'}${due?', '+due+' due':''}, ${every}"><div class="top"><b>Box ${n}</b>${due?`<span class="d">${due} due</span>`:''}</div><div class="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/>${raw>0?`<circle class="fl" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${raw.toFixed(2)} 100"/>`:''}</svg><span>${pct}</span></div><div class="bk" aria-hidden="true" title="${esc(bname)}">${esc(bname)}</div><div class="l" aria-hidden="true">${inB.length} card${inB.length===1?'':'s'}<br>${every}</div></div>`}).join('');
   const due=list.filter(x=>isDue(x.c)).length, next=list.filter(x=>!isDue(x.c)).sort((a,b)=>a.c.due-b.c.due)[0];
   $('stats').innerHTML=`<span><b>${due}</b> due now</span><span><b>${list.length}</b> cards</span><span><b>${list.filter(x=>x.c.box===N).length}</b> in Box ${N}</span>${next?`<span>Next card due <b>${when(next.c.due)}</b></span>`:''}`;
   const all=allCards().filter(x=>isDue(x.c)).length, bd=$('dueBadge');bd.hidden=!all;bd.textContent=all;
@@ -349,6 +351,7 @@ document.addEventListener('keydown',e=>{
   if(!shown&&(e.key===' '||e.key==='Enter')){e.preventDefault();shown=true;renderStage()}
   else if(shown&&e.key==='1')grade(false);else if(shown&&e.key==='2')grade(true);
 });
+$('newBookBtn').onclick=()=>{location.hash='add';$('bookSel').value='__new';$('newBook').hidden=false;setTimeout(()=>$('nbTitle').focus(),0)};
 $('missRule').onchange=e=>{missRule=e.target.value==='down'?'down':'reset';showRule();try{localStorage.setItem('shelf-recall-miss',missRule)}catch(err){}if(profRef)profRef.set({missRule}).catch(()=>setSync('Couldn\u2019t save that setting just now.',true))};
 showRule();
 $('revBook').onchange=()=>{inSession=false;renderBox();renderStage()};
