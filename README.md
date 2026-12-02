@@ -43,6 +43,7 @@ The review schedule comes from one line, `IV=[1,2,4,8,16,30]`, which lists the d
 - Added a setting for missed cards: back to Box 1 (classic Leitner) or down one box (gentler, so one slip doesn't erase weeks of progress).
 - Redesigned the Review boxes: each box now shows a ring with the percentage of cards it holds, for all books or the one picked under "Showing". The old card stacks looked like battery gauges as they filled up.
 - Added a "New book +" button on the Review tab, which opens Add cards ready for a new title, and labeled each Review ring with the book it describes.
+- Moved "New book" to the top-right of the header so it's on every screen, styled as a yellow highlighter pill.
 
 ## Running it
 
