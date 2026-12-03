@@ -26,9 +26,9 @@ header{background:var(--band);color:#fff}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
 header h1{font-size:28px}
 header h1 span{color:#c9cbf7;font-weight:500}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{color:#e6e7ff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px}
-nav a:hover{background:rgba(255,255,255,.1)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#e6e7ff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;background:rgba(255,255,255,.12);transition:background .15s ease}
+nav a:hover{background:rgba(255,255,255,.22)}
 nav a[aria-current=page]{background:#fff;color:#2b2f6b}
 header .brand{margin-right:auto}
 .nb{display:inline-flex;align-items:center;gap:9px;min-height:44px;background:var(--hi);color:#1a1a1a;border:0;border-radius:999px;padding:0 18px 0 8px;font-weight:600;box-shadow:0 2px 0 #c9a51f,0 8px 18px -8px rgba(0,0,0,.55);transition:transform .15s ease,box-shadow .15s ease}
@@ -125,13 +125,12 @@ label{display:block;font-weight:500;font-size:14px;margin:0 0 6px}
 .fact .fh .hl{color:var(--ink);font-weight:600;background:linear-gradient(transparent 60%,light-dark(color-mix(in srgb,var(--hi) 75%,transparent),color-mix(in srgb,var(--hi) 32%,transparent)) 60%);padding:0 2px}
 .fact .fh i{font-family:Newsreader,Georgia,serif;font-size:15px;color:var(--ink)}
 .fact .ft{font:500 19px/1.45 Newsreader,Georgia,serif;margin:0;overflow-wrap:break-word}
-.fact .fn{font-size:12px;color:var(--mute);margin:8px 0 0}
 .fact .fl{font-size:14px;color:var(--mute);margin:2px 0 0}
 .fact .fe{color:var(--miss);margin-top:8px}
 .fact .fa{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:6px}
 .fc .fact{text-align:left;background:var(--panel);margin:22px 0 0}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){header h1{font-size:24px}header h1 span{display:none}nav{width:100%;order:3}.nb{min-height:40px;padding-right:14px}.nb .pl{width:24px;height:24px}nav a{flex:1;text-align:center;padding:10px 6px}.box{gap:6px;padding:8px;grid-template-columns:repeat(var(--nm,3),minmax(0,1fr))}.cmp{padding:8px 6px 10px}.ring{width:min(100%,72px)}.ring span{font-size:17px}.cmp .l{font-size:12px}.two{grid-template-columns:minmax(0,1fr)}.book summary{grid-template-columns:56px minmax(0,1fr);gap:12px}.cov{width:56px}.dw{grid-column:2}.ci{grid-template-columns:minmax(0,1fr) auto}.ci .a2{grid-column:1/-1;grid-row:2}.ci .bx{grid-row:1;grid-column:2}.ci .acts2{grid-column:1/-1}}
+@media(max-width:600px){header h1{font-size:24px}header .brand{flex:1 1 0}header h1 span{display:none}nav{width:100%;order:3}.nb{min-height:40px;padding-right:14px}.nb .pl{width:24px;height:24px}nav a{flex:1;text-align:center;padding:10px 6px}.box{gap:6px;padding:8px;grid-template-columns:repeat(var(--nm,3),minmax(0,1fr))}.cmp{padding:8px 6px 10px}.ring{width:min(100%,72px)}.ring span{font-size:17px}.cmp .l{font-size:12px}.two{grid-template-columns:minmax(0,1fr)}.book summary{grid-template-columns:56px minmax(0,1fr);gap:12px}.cov{width:56px}.dw{grid-column:2}.ci{grid-template-columns:minmax(0,1fr) auto}.ci .a2{grid-column:1/-1;grid-row:2}.ci .bx{grid-row:1;grid-column:2}.ci .acts2{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -442,7 +441,7 @@ function factBody(where){
   const f=factToday(), head='<div class="fh"><span class="hl">Fact of the day</span></div>';
   if(f&&!(factBusy&&where==='panel')){
     const title=books.find(x=>x.id===f.bookId)?.title||f.title||'your library';
-    return `<div class="fh"><span><span class="hl">Fact of the day</span> · inspired by <i>${esc(title)}</i></span><span>${esc(ANG[f.angle]||'')}</span></div><p class="ft">${esc(f.text)}</p><p class="fn">Fun fact from Claude. Worth a quick double-check.</p>`
+    return `<div class="fh"><span><span class="hl">Fact of the day</span> · inspired by <i>${esc(title)}</i></span><span>${esc(ANG[f.angle]||'')}</span></div><p class="ft">${esc(f.text)}</p>`
       +(where==='panel'?(factErr?`<p class="fl fe">${esc(factErr)}</p>`:'')+'<div class="fa"><button type="button" class="sm ghost" data-fact="new">New fact</button><button type="button" class="sm ghost" data-fact="hide">Hide</button></div>':'');
   }
   if(factBusy)return head+`<p class="fl">${f?'Finding another fact…':'Finding today\u2019s fact…'}</p>`;
