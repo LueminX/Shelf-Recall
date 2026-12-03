@@ -4,12 +4,12 @@ A Leitner-box flashcard app for non-fiction readers. After you finish a chapter,
 
 Built as a single web page and published as a Claude artifact.
 
-![The Review screen, with six Leitner boxes showing how many cards are in each](docs/review-light.webp)
+![The Review screen, with six Leitner boxes showing how many cards are in each](docs/review-light.jpg)
 
 <p align="center">
-  <img src="docs/library-light.webp" width="62%" alt="The Library, listing each book with its cover and progress through the boxes">
+  <img src="docs/library-light.jpg" width="62%" alt="The Library, listing each book with its cover and progress through the boxes">
   &nbsp;
-  <img src="docs/phone-dark.webp" width="24%" alt="The Review screen on a phone in dark mode">
+  <img src="docs/phone-dark.jpg" width="24%" alt="The Review screen on a phone in dark mode">
 </p>
 
 <sub>Screenshots use sample cards.</sub>
@@ -59,7 +59,7 @@ The review schedule comes from one line, `IV=[1,2,4,8,16,30]`, which lists the d
 - Added a Fact of the day: a short fun fact inspired by a book in your library, shown after each review session or from a button on the Review tab. One fact a day, rotating across books, with accuracy rules in the prompt. Built by one sub-agent and checked by a second, independent reviewer sub-agent; the review caught two bugs (a stuck loading state after midnight and keyboard activation being swallowed by the review shortcut) that were fixed before release.
 - Gave the unselected tabs a soft outline so all three read as tabs, removed the double-check note under the daily fact, and kept the New book button on the top row on phones.
 - Restyled the app in a "liquid glass" look inspired by iOS: frosted translucent panels, a sliding lens that follows the selected tab, springy animations, and a slow lava-lamp background of colored blobs that rise and sink (paused when the device asks for reduced motion). Replaced the browser's built-in dropdowns with matching glass menus that work with the mouse and keyboard. Tried first as a separate preview page so the live app stayed untouched until the look was approved.
-- Added screenshots to the README, taken automatically with sample data and saved as small WebP images.
+- Added screenshots to the README, taken automatically with sample data and saved as small images.
 - Redesigned the look to be minimal and professional, in colors taken from an old library: parchment page, ivory cards, ink-brown text, bottle-green accent, brass for cards that are due and oxblood for misses, with a walnut "reading room at night" dark mode. Headings and card questions use a serif face, like a book publisher's. The Review screen now leads with a large "cards due" panel and Start button, and the flashcard appears there during a session; box tiles, stats and intro text were trimmed. The liquid glass panels and lava lamp background were removed. Several backgrounds were tried on a separate preview page first (glass over soft colour, a lattice, procedurally drawn marble and carved ornament, soft light with grain) before settling on plain solid surfaces.
 
 ## Running it
