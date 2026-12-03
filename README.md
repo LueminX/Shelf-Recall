@@ -32,6 +32,7 @@ The review schedule comes from one line, `IV=[1,2,4,8,16,30]`, which lists the d
 - **Human in the loop.** Claude's cards are drafts until a person approves them. Chapter-based cards come from the model's memory, not the book itself, so they can be confidently wrong.
 - **Notes are more reliable than memory.** Cards made from your own notes are grounded in text you supplied. Chapter-only cards depend on how well the model knows the book.
 - **Work within the sandbox.** The page can't load images from other websites, so covers are generated automatically or uploaded, and uploads are shrunk to about 200×300 pixels so they stay small.
+- **Label AI output honestly.** The fact of the day says "inspired by" a book rather than "from" it, because Claude may share a fact about the book's subject instead, and it carries a note to double-check.
 - **Plan for failure.** If account storage isn't available, the app saves in the browser and says so in the header.
 
 ## Changelog
@@ -44,6 +45,7 @@ The review schedule comes from one line, `IV=[1,2,4,8,16,30]`, which lists the d
 - Redesigned the Review boxes: each box now shows a ring with the percentage of cards it holds, for all books or the one picked under "Showing". The old card stacks looked like battery gauges as they filled up.
 - Added a "New book +" button on the Review tab, which opens Add cards ready for a new title, and labeled each Review ring with the book it describes.
 - Moved "New book" to the top-right of the header so it's on every screen, styled as a yellow highlighter pill.
+- Added a Fact of the day: a short fun fact inspired by a book in your library, shown after each review session or from a button on the Review tab. One fact a day, rotating across books, with accuracy rules in the prompt and a note to double-check. Built by one sub-agent and checked by a second, independent reviewer sub-agent; the review caught two bugs (a stuck loading state after midnight and keyboard activation being swallowed by the review shortcut) that were fixed before release.
 
 ## Running it
 

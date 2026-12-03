@@ -117,6 +117,19 @@ label{display:block;font-weight:500;font-size:14px;margin:0 0 6px}
 .bookacts{display:flex;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap}
 .sync{font-size:12px;color:#c9cbf7}
 .tag{display:inline-block;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 8px;margin-left:8px;vertical-align:middle;color:var(--mute);font-family:Inter,sans-serif;font-weight:500}
+.fbtn{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
+.fbtn .sw{width:14px;height:8px;border-radius:3px;background:var(--hi);box-shadow:inset 0 -2px 0 #c9a51f;flex:none}
+.fbtn[aria-expanded=true]{border-color:var(--mute)}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;margin-top:12px}
+.fact .fh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;font-size:13px;color:var(--mute);margin-bottom:8px}
+.fact .fh .hl{color:var(--ink);font-weight:600;background:linear-gradient(transparent 60%,light-dark(color-mix(in srgb,var(--hi) 75%,transparent),color-mix(in srgb,var(--hi) 32%,transparent)) 60%);padding:0 2px}
+.fact .fh i{font-family:Newsreader,Georgia,serif;font-size:15px;color:var(--ink)}
+.fact .ft{font:500 19px/1.45 Newsreader,Georgia,serif;margin:0;overflow-wrap:break-word}
+.fact .fn{font-size:12px;color:var(--mute);margin:8px 0 0}
+.fact .fl{font-size:14px;color:var(--mute);margin:2px 0 0}
+.fact .fe{color:var(--miss);margin-top:8px}
+.fact .fa{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:6px}
+.fc .fact{text-align:left;background:var(--panel);margin:22px 0 0}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){header h1{font-size:24px}header h1 span{display:none}nav{width:100%;order:3}.nb{min-height:40px;padding-right:14px}.nb .pl{width:24px;height:24px}nav a{flex:1;text-align:center;padding:10px 6px}.box{gap:6px;padding:8px;grid-template-columns:repeat(var(--nm,3),minmax(0,1fr))}.cmp{padding:8px 6px 10px}.ring{width:min(100%,72px)}.ring span{font-size:17px}.cmp .l{font-size:12px}.two{grid-template-columns:minmax(0,1fr)}.book summary{grid-template-columns:56px minmax(0,1fr);gap:12px}.cov{width:56px}.dw{grid-column:2}.ci{grid-template-columns:minmax(0,1fr) auto}.ci .a2{grid-column:1/-1;grid-row:2}.ci .bx{grid-row:1;grid-column:2}.ci .acts2{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -138,7 +151,9 @@ label{display:block;font-weight:500;font-size:14px;margin:0 0 6px}
     <h2 style="font-size:36px">Today's review</h2>
     <p class="lede" id="ruleLede">Cards you get right move up a box and come back less often. Miss one and it returns to Box 1.</p>
     <div class="row" style="margin-top:22px"><label for="revBook" style="margin:0;font-weight:400;color:var(--mute)">Showing</label>
-      <select id="revBook" style="width:auto;max-width:100%;font-weight:600"></select></div>
+      <select id="revBook" style="width:auto;max-width:100%;font-weight:600"></select>
+      <button type="button" class="sm fbtn" id="factBtn" aria-expanded="false" aria-controls="factBox" hidden><span class="sw" aria-hidden="true"></span>Fact of the day</button></div>
+    <div class="fact" id="factBox" role="region" aria-label="Fact of the day" aria-live="polite" hidden></div>
     <div class="box" id="box" role="list" aria-label="Leitner box" style="margin-top:12px"></div>
     <div class="stats" id="stats"></div>
     <div class="row" style="margin-bottom:22px">
@@ -219,7 +234,7 @@ const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).sli
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return +d};
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-let missRule='reset', profRef=null;
+let missRule='reset', profRef=null, fact=null, factRef=null, factLoad=null;
 try{const r=localStorage.getItem('shelf-recall-miss');if(r==='down'||r==='reset')missRule=r}catch(e){}
 function showRule(){$('missRule').value=missRule;$('ruleLede').textContent='Cards you get right move up a box and come back less often. Miss one and it '+(missRule==='down'?'drops back one box.':'returns to Box 1.')}
 let books=[], ready=false, mode='local', ref=null, sample=null;
@@ -261,6 +276,7 @@ function loadLocal(){try{const v=JSON.parse(localStorage.getItem('shelf-recall')
 function setSync(t,bad){const s=$('sync');s.textContent=t;s.style.color=bad?'#ffb4ae':''}
 
 function startLocal(note){
+  if(!fact)fact=loadFactLocal();
   mode='local';books=loadLocal()||[sampleBook()];ready=true;
   setSync(note||'Saved in this browser only');render();
 }
@@ -275,6 +291,7 @@ async function init(){
   if(!db||!id){startLocal(id?null:'Sign in to sync. Saved in this browser for now');return}
   mode='db';
   try{profRef=db.doc('data/users/'+id+'/profile');profRef.get().then(s=>{const r=s.exists&&s.data()?.missRule;if(r==='down'||r==='reset'){missRule=r;showRule()}}).catch(()=>{})}catch(e){}
+  try{factRef=db.doc('data/users/'+id+'/daily');factLoad=factRef.get().then(s=>s.exists?s.data():null).catch(()=>null).then(d=>{const loc=loadFactLocal();d=validFact(d)?d:null;fact=d&&d.date===today()?d:loc&&loc.date===today()?loc:d||loc||fact;renderFact()})}catch(e){factRef=null}
   try{ref=db.doc('data/users/'+id+'/profile').collection('books')}catch(e){startLocal();return}
   const timer=setTimeout(()=>{if(!ready)setSync('Can’t reach your saved deck yet. Still trying…',true)},10000);
   let first=true;
@@ -328,8 +345,9 @@ function renderStage(){
       :`<div class="empty"><h3>All caught up</h3><p>Nothing is due right now. Read on, then add the next chapter.</p><a class="btn" href="#add" style="display:inline-flex;align-items:center">Add cards</a></div>`;
     $('go')&&($('go').onclick=startSession);return}
   if(qi>=queue.length){
-    st.innerHTML=`<div class="fc" style="text-align:center;justify-content:center"><h3 style="font-size:30px">Session done</h3><p style="margin:10px 0 0"><span class="ok"><b>${tally.ok}</b> got</span> &nbsp;·&nbsp; <span class="miss"><b>${tally.miss}</b> missed</span></p><p class="lede">Missed cards are ${missRule==='down'?'down one box':'back in Box 1'} and due tomorrow.</p><div class="acts" style="justify-content:center"><button id="done" style="flex:0 0 auto">Back to the box</button></div></div>`;
-    $('done').onclick=()=>{inSession=false;renderStage()};renderBox();return}
+    st.innerHTML=`<div class="fc" style="text-align:center;justify-content:center"><h3 style="font-size:30px">Session done</h3><p style="margin:10px 0 0"><span class="ok"><b>${tally.ok}</b> got</span> &nbsp;·&nbsp; <span class="miss"><b>${tally.miss}</b> missed</span></p><p class="lede">Missed cards are ${missRule==='down'?'down one box':'back in Box 1'} and due tomorrow.</p>${sample&&books.length?'<div class="fact" id="doneFact" aria-live="polite"></div>':''}<div class="acts" style="justify-content:center"><button id="done" style="flex:0 0 auto">Back to the box</button></div></div>`;
+    $('done').onclick=()=>{inSession=false;renderStage()};renderBox();
+    renderFact();return}
   const it=find(queue[qi].bid,queue[qi].cid);
   if(!it||!it.c){qi++;renderStage();return}
   const {b,c}=it;
@@ -354,13 +372,99 @@ function grade(ok){
 }
 document.addEventListener('keydown',e=>{
   if(!inSession||location.hash.replace('#','')!=='review'&&location.hash||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-  if(!shown&&(e.key===' '||e.key==='Enter')){e.preventDefault();shown=true;renderStage()}
+  if(!shown&&(e.key===' '||e.key==='Enter')){if(e.target.closest?.('button, a, input, textarea, select, summary'))return;e.preventDefault();shown=true;renderStage()}
   else if(shown&&e.key==='1')grade(false);else if(shown&&e.key==='2')grade(true);
 });
 $('newBookBtn').onclick=()=>{location.hash='add';$('bookSel').value='__new';$('newBook').hidden=false;setTimeout(()=>$('nbTitle').focus(),0)};
 $('missRule').onchange=e=>{missRule=e.target.value==='down'?'down':'reset';showRule();try{localStorage.setItem('shelf-recall-miss',missRule)}catch(err){}if(profRef)profRef.set({missRule}).catch(()=>setSync('Couldn\u2019t save that setting just now.',true))};
 showRule();
 $('revBook').onchange=()=>{inSession=false;renderBox();renderStage()};
+
+/* ---------- fact of the day ---------- */
+const ANG={author:'About the author',topic:'About the subject',book:'About the book',niche:'A niche detail'};
+const validFact=d=>!!d&&typeof d.text==='string'&&!!d.text.trim()&&typeof d.date==='number';
+function loadFactLocal(){try{const v=JSON.parse(localStorage.getItem('shelf-recall-fact')||'null');if(validFact(v))return v}catch(e){}return null}
+let factSaving=Promise.resolve();
+function saveFact(){
+  const d=clone(fact);
+  try{localStorage.setItem('shelf-recall-fact',JSON.stringify(d))}catch(e){}
+  if(mode==='db'&&factRef)factSaving=factSaving.then(()=>factRef.set(d)).catch(()=>setSync('Couldn\u2019t save today\u2019s fact just now.',true));
+}
+function cleanFact(raw){
+  if(typeof raw!=='string')return '';
+  let t=raw.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\*\*|__|`/g,'').replace(/(^|[\s(])[*_]([^*_\s][^*_]*?)[*_](?=[\s.,;:!?)]|$)/g,'$1$2').replace(/^\s*#+\s*/,'').replace(/\s+/g,' ').trim();
+  const dyk=/^did you know,?\s*(that\s+)?/i;
+  if(dyk.test(t)){t=t.replace(dyk,'').replace(/\?/,'.');t=t.charAt(0).toUpperCase()+t.slice(1)}
+  const sentences=(t.match(/[.!?]+(?=\s|$)/g)||[]).length, words=t.split(' ').length;
+  return t.length>=20&&t.length<=420&&words<=70&&sentences<=3?t:'';
+}
+const factToday=()=>fact&&fact.date===today()?fact:null;
+function factPrompt(b,recent){
+  const book=`"${String(b.title).slice(0,200)}"${b.author?' by '+String(b.author).slice(0,120):''}`;
+  return `You share a "fact of the day" with a reader of non-fiction. Today's fact is drawn from a book in their library: ${book}.
+Write one short, surprising, true fact (1 to 3 sentences, under 60 words) about this book, its author, its subject, or a niche detail connected to it. Aim for something a curious reader would enjoy learning, not a summary of the book.
+Accuracy rules:
+- Only state well-documented facts that could be checked in a reputable source.
+- Never invent quotations, statistics, numbers or dates. Leave out any figure or date you are not confident about.
+- If you do not know this book well, give a well-established fact about the book's main subject instead, and do not claim the book says it.
+- Plain text only, no markdown, and do not start with "Did you know".${recent.length?`
+- Do not repeat any of these earlier facts:
+${recent.map(t=>'  * '+t).join('\n')}`:''}
+Reply with JSON only, in this shape: {"fact":"the fact","angle":"author|topic|book|niche"}`;
+}
+let factBusy=null, factErr='', factErrAt=0, factAutoAt=0, factOpen=false;
+function ensureFact(force){
+  if(factBusy)return factBusy;
+  factErr='';
+  factBusy=(async()=>{
+    if(factLoad)await factLoad;
+    if(!force&&factToday())return fact;
+    if(!sample||!books.length)return null;
+    const withCards=books.filter(b=>b.cards.length), pool0=withCards.length?withCards:books;
+    const pool=pool0.length>1&&fact?pool0.filter(b=>b.id!==fact.bookId):pool0;
+    const b=pool[Math.floor(Math.random()*pool.length)], recent=(Array.isArray(fact?.recent)?fact.recent:[]).filter(t=>typeof t==='string').slice(-6);
+    const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),60000);
+    try{
+      const v=await sample.json(factPrompt(b,recent),{signal:ctl.signal,modelTier:'default'});
+      const t=cleanFact(v?.fact);
+      if(!t)throw {code:'bad_reply'};
+      fact={date:today(),bookId:b.id,title:b.title,author:b.author||'',text:t,angle:ANG[v?.angle]?v.angle:'topic',recent:[...recent,t].slice(-6)};
+      saveFact();return fact;
+    }catch(err){
+      if(err?.code==='not_granted'){sample=null;renderAdd()}
+      factErr=err?.code==='rate_limited'?'Claude is busy right now. Try again in a few minutes.':err?.name==='AbortError'?'That took too long. Try again in a moment.':'Couldn\u2019t fetch today\u2019s fact just now. Try again later.';
+      factErrAt=Date.now();return null;
+    }finally{clearTimeout(tm)}
+  })().finally(()=>{factBusy=null;renderFact()});
+  return factBusy;
+}
+function factBody(where){
+  const f=factToday(), head='<div class="fh"><span class="hl">Fact of the day</span></div>';
+  if(f&&!(factBusy&&where==='panel')){
+    const title=books.find(x=>x.id===f.bookId)?.title||f.title||'your library';
+    return `<div class="fh"><span><span class="hl">Fact of the day</span> · inspired by <i>${esc(title)}</i></span><span>${esc(ANG[f.angle]||'')}</span></div><p class="ft">${esc(f.text)}</p><p class="fn">Fun fact from Claude. Worth a quick double-check.</p>`
+      +(where==='panel'?(factErr?`<p class="fl fe">${esc(factErr)}</p>`:'')+'<div class="fa"><button type="button" class="sm ghost" data-fact="new">New fact</button><button type="button" class="sm ghost" data-fact="hide">Hide</button></div>':'');
+  }
+  if(factBusy)return head+`<p class="fl">${f?'Finding another fact…':'Finding today\u2019s fact…'}</p>`;
+  if(factErr)return head+`<p class="fl">${esc(factErr)}</p><div class="fa"><button type="button" class="sm ghost" data-fact="retry">Try again</button>${where==='panel'?'<button type="button" class="sm ghost" data-fact="hide">Hide</button>':''}</div>`;
+  return head+'<p class="fl">Today\u2019s fact hasn\u2019t loaded yet.</p><div class="fa"><button type="button" class="sm ghost" data-fact="retry">Get today\u2019s fact</button></div>';
+}
+function renderFact(){
+  const on=!!sample&&ready&&books.length>0, btn=$('factBtn'), p=$('factBox'), d=$('doneFact');
+  // Auto-fetch when a fact is on screen but today's is missing (e.g. after midnight). Throttled so it can never loop.
+  if(on&&(factOpen||d)&&!factToday()&&!factBusy&&Date.now()-factErrAt>120000&&Date.now()-factAutoAt>15000){factAutoAt=Date.now();ensureFact()}
+  btn.hidden=!on;btn.setAttribute('aria-expanded',String(on&&factOpen));
+  p.hidden=!(on&&factOpen);if(!p.hidden)p.innerHTML=factBody('panel');
+  if(d){d.hidden=!sample;if(sample)d.innerHTML=factBody('done')}
+}
+$('factBtn').onclick=()=>{factOpen=!factOpen;if(factOpen&&!factToday()&&!factBusy)ensureFact();renderFact()};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-fact]');if(!t)return;
+  const a=t.dataset.fact;
+  if(a==='hide'){factOpen=false;renderFact();$('factBtn').focus();return}
+  if(factBusy)return;
+  ensureFact(a==='new');renderFact();
+});
 
 /* ---------- add ---------- */
 function renderAdd(){
@@ -508,7 +612,7 @@ function route(){
   const v=['review','add','library'].includes(location.hash.slice(1))?location.hash.slice(1):'review';
   for(const k of ['review','add','library']){$('v-'+k).hidden=k!==v;$('n-'+k).toggleAttribute('aria-current',k===v);if(k===v)$('n-'+k).setAttribute('aria-current','page')}
 }
-function render(){renderBookSel();renderBox();if(!inSession||!ready)renderStage();if(!document.activeElement?.matches('#v-add input,#v-add textarea,#v-add select'))renderAdd();if(!$('v-library').contains(document.activeElement)||document.activeElement===$('search')||document.activeElement.tagName==='BUTTON')renderLib()}
+function render(){renderBookSel();renderBox();renderFact();if(!inSession||!ready)renderStage();if(!document.activeElement?.matches('#v-add input,#v-add textarea,#v-add select'))renderAdd();if(!$('v-library').contains(document.activeElement)||document.activeElement===$('search')||document.activeElement.tagName==='BUTTON')renderLib()}
 window.addEventListener('hashchange',route);
 route();init();
 }
