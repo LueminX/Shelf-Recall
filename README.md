@@ -30,7 +30,7 @@ Everything is in one file, `index.html`:
 | Part | Job |
 |---|---|
 | HTML | Structure: the screens, buttons and forms |
-| CSS | Look: the glass panels, colors, type, animations and the phone layout |
+| CSS | Look: the library colors, type, spacing and the phone layout |
 | JavaScript | Behavior: the review rules, saving, and asking Claude for cards |
 
 The data is simple. A book has a title, an author, an optional cover, and a list of cards. Each card has a question, an answer, a chapter, a box number and a due date.
@@ -43,6 +43,7 @@ The review schedule comes from one line, `IV=[1,2,4,8,16,30]`, which lists the d
 - **Notes are more reliable than memory.** Cards made from your own notes are grounded in text you supplied. Chapter-only cards depend on how well the model knows the book.
 - **Work within the sandbox.** The page can't load images from other websites, so covers are generated automatically or uploaded, and uploads are shrunk to about 200×300 pixels so they stay small.
 - **Label AI output honestly.** The fact of the day says "inspired by" a book rather than "from" it, because Claude may share a fact about the book's subject instead.
+- **Say one thing big.** Each screen leads with the one thing you came to do (on Review, how many cards are due and a Start button) and keeps everything else small and quiet. Repeated labels and explanations were cut or moved to the bottom.
 - **Plan for failure.** If account storage isn't available, the app saves in the browser and says so in the header.
 
 ## Changelog
@@ -59,6 +60,7 @@ The review schedule comes from one line, `IV=[1,2,4,8,16,30]`, which lists the d
 - Gave the unselected tabs a soft outline so all three read as tabs, removed the double-check note under the daily fact, and kept the New book button on the top row on phones.
 - Restyled the app in a "liquid glass" look inspired by iOS: frosted translucent panels, a sliding lens that follows the selected tab, springy animations, and a slow lava-lamp background of colored blobs that rise and sink (paused when the device asks for reduced motion). Replaced the browser's built-in dropdowns with matching glass menus that work with the mouse and keyboard. Tried first as a separate preview page so the live app stayed untouched until the look was approved.
 - Added screenshots to the README, taken automatically with sample data and saved as small WebP images.
+- Redesigned the look to be minimal and professional, in colors taken from an old library: parchment page, ivory cards, ink-brown text, bottle-green accent, brass for cards that are due and oxblood for misses, with a walnut "reading room at night" dark mode. Headings and card questions use a serif face, like a book publisher's. The Review screen now leads with a large "cards due" panel and Start button, and the flashcard appears there during a session; box tiles, stats and intro text were trimmed. The liquid glass panels and lava lamp background were removed. Several backgrounds were tried on a separate preview page first (glass over soft colour, a lattice, procedurally drawn marble and carved ornament, soft light with grain) before settling on plain solid surfaces.
 
 ## Running it
 
