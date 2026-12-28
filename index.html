@@ -246,7 +246,20 @@ input,textarea,select{background:light-dark(#fffdf9,#18140f)}
 ::selection{background:light-dark(rgba(47,82,64,.18),rgba(156,194,168,.25))}
 @media(max-width:600px){header .wrap{padding:10px 16px}nav{background:var(--glass);border:1px solid var(--rim);box-shadow:0 10px 30px -12px light-dark(rgba(60,40,20,.28),rgba(0,0,0,.7))}}
 /* the flip side: a word deck bound in oxblood leather */
-:root[data-side=words]{--cloth:light-dark(#7a2e26,#e3a99c);--acc:light-dark(#7a2e26,#e3a99c)}
+:root[data-side=words]{--cloth:light-dark(#7a2e26,#e3a99c);--acc:light-dark(#7a2e26,#e3a99c);
+--bg:light-dark(#efe5d9,#160f0d);--glass:light-dark(#fffaf4,#201512);--glass2:light-dark(#fffaf4,#231714);--soft:light-dark(#f8efe6,#2a1c18);
+--track2:light-dark(#e7d9cb,#2a1c18);--rim:light-dark(#e2d1c0,#36241f);--sep:light-dark(#e6d6c6,#33221d);--track:light-dark(#eadbcc,#35241f)}
+/* the back of the book: italic section heads, a ribbon bookmark, and a dictionary page */
+:root[data-side=words] .phead h2,:root[data-side=words] .secth h3{font-style:italic}
+.hero,.fc{position:relative}
+:root[data-side=words] .hero::before,:root[data-side=words] .stage>.fc::before{content:"";position:absolute;top:-1px;right:36px;width:16px;height:44px;background:var(--cloth);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);opacity:.92}
+:root[data-side=words] .stage>.fc .meta{padding-right:30px}
+.fc .q .pos{font-family:var(--serif)}
+:root[data-side=words] .wlist{gap:0;background:var(--glass);border:1px solid var(--rim);border-radius:16px;box-shadow:0 1px 2px light-dark(rgba(60,30,20,.05),rgba(0,0,0,.35)),0 8px 22px -14px light-dark(rgba(60,30,20,.16),rgba(0,0,0,.6));overflow:hidden}
+:root[data-side=words] .wrow{background:none;border:0;border-radius:0;border-top:1px solid var(--sep);padding:14px 20px}
+:root[data-side=words] .wrow:first-child{border-top:0}
+.wrow .ww b{font-weight:600}.wrow .ww i{font:italic 400 14px var(--serif);color:var(--mute)}
+.wrow .wd{font:400 15px/1.45 var(--serif)}.wrow .wd.wait{font-family:var(--sys);font-size:13px}
 :root[data-side=words] ::selection{background:light-dark(rgba(122,46,38,.16),rgba(227,169,156,.25))}
 .flipbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 12px;font-size:14px}
 .flipbtn svg{width:16px;height:16px;flex:none}
@@ -776,6 +789,7 @@ $('books').addEventListener('click',e=>{
 });
 
 /* ---------- words: jot now, Claude defines later ---------- */
+const POS={noun:'n.',verb:'v.',adjective:'adj.',adverb:'adv.',phrase:'phr.',preposition:'prep.',conjunction:'conj.',pronoun:'pron.',interjection:'interj.'},posAb=p=>POS[p]||p;
 const clip=(s,n)=>typeof s==='string'?s.replace(/\s+/g,' ').trim().slice(0,n):'';
 function wordPrompt(w){
   return `You write vocabulary flashcards for a reader of non-fiction and history. While reading, they met this word or phrase and want to learn it: "${w}".
@@ -841,7 +855,7 @@ function renderWords(){
     const d=c.st==='ready'?`<div class="wd">${esc(c.a)}</div>`
       :c.st==='failed'?`<div class="wd err">${esc(c.note||'Couldn’t define this word.')}</div>`
       :`<div class="wd wait">${defBusy===c.id?'Claude is writing this card…':sample?'Waiting to be defined…':'Will be defined next time Claude is available.'}</div>`;
-    return `<div class="wrow"><div class="ww"><b>${esc(c.w)}</b>${c.pos?`<i>${esc(c.pos)}</i>`:''}</div>${d}<div class="wb">${c.st==='ready'?`Box ${c.box} · ${isDue(c)?'due now':when(c.due)}`:''}</div><div class="acts3">${c.st==='failed'?`<button class="sm ghost" data-w="retry" data-id="${esc(c.id)}">Try again</button>`:''}<button class="sm ghost danger" data-w="del" data-id="${esc(c.id)}" aria-label="Delete ${esc(c.w)}">Delete</button></div></div>`}).join('');
+    return `<div class="wrow"><div class="ww"><b>${esc(c.w)}</b>${c.pos?`<i>${esc(posAb(c.pos))}</i>`:''}</div>${d}<div class="wb">${c.st==='ready'?`Box ${c.box} · ${isDue(c)?'due now':when(c.due)}`:''}</div><div class="acts3">${c.st==='failed'?`<button class="sm ghost" data-w="retry" data-id="${esc(c.id)}">Try again</button>`:''}<button class="sm ghost danger" data-w="del" data-id="${esc(c.id)}" aria-label="Delete ${esc(c.w)}">Delete</button></div></div>`}).join('');
 }
 $('wlist').addEventListener('click',e=>{
   const t=e.target.closest('[data-w]');if(!t)return;
