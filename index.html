@@ -245,6 +245,31 @@ input,textarea,select{background:light-dark(#fffdf9,#18140f)}
 .tag{background:var(--soft)}
 ::selection{background:light-dark(rgba(47,82,64,.18),rgba(156,194,168,.25))}
 @media(max-width:600px){header .wrap{padding:10px 16px}nav{background:var(--glass);border:1px solid var(--rim);box-shadow:0 10px 30px -12px light-dark(rgba(60,40,20,.28),rgba(0,0,0,.7))}}
+/* the flip side: a word deck bound in oxblood leather */
+:root[data-side=words]{--cloth:light-dark(#7a2e26,#e3a99c);--acc:light-dark(#7a2e26,#e3a99c)}
+:root[data-side=words] ::selection{background:light-dark(rgba(122,46,38,.16),rgba(227,169,156,.25))}
+.flipbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 12px;font-size:14px}
+.flipbtn svg{width:16px;height:16px;flex:none}
+.flipbtn b{background:color-mix(in srgb,var(--hi) 16%,transparent);color:var(--hi);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600}
+main.wrap{transform-origin:50% 40vh}
+.wcap{margin-bottom:22px;padding:18px 20px}
+.wcap .row{flex-wrap:nowrap}
+.wcap input{font:400 20px/1.3 var(--serif);padding:12px 16px;flex:1}
+.wcap button{min-height:50px;padding:0 24px}
+.wcap .hint{margin-top:10px}
+.wcap .hint.err{color:var(--miss)}
+.fc .q.word{font-size:clamp(32px,5vw,44px);letter-spacing:-.02em}
+.fc .q .pos{font:italic 400 15px var(--sys);color:var(--mute);margin-left:12px;letter-spacing:0}
+.fc .ex{margin:10px 0 0;color:var(--mute);font:italic 400 15px/1.5 var(--serif)}
+.wlist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.wrow{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--rim)}
+.wrow .ww b{font:500 18px/1.2 var(--serif)}.wrow .ww i{color:var(--mute);font-size:12px;margin-left:6px}
+.wrow .wd{font-size:14px;color:var(--ink);line-height:1.4}
+.wrow .wd.wait{color:var(--mute);font-style:italic}.wrow .wd.err{color:var(--miss)}
+.wrow .wb{font-size:12px;color:var(--mute);white-space:nowrap}
+.wrow .acts3{display:flex;gap:4px}
+@media(max-width:600px){.flipbtn{padding:0 10px;min-height:38px}.flipbtn .fl2{display:none}.wcap .row{gap:8px}.wcap input{font-size:18px}.wcap button{padding:0 16px}
+.wrow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.wrow .wd{grid-column:1/-1;grid-row:2}.wrow .wb{grid-row:1;grid-column:2}.wrow .acts3{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -256,18 +281,27 @@ input,textarea,select{background:light-dark(#fffdf9,#18140f)}
     <a href="#add" id="n-add">Add cards</a>
     <a href="#library" id="n-library">Library</a>
   </nav>
-  <button type="button" id="newBookBtn" class="nb"><span class="pl" aria-hidden="true">+</span>New book</button>
+  <button type="button" id="flipBtn" class="flipbtn" aria-label="Flip to your word deck"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5a6.5 6.5 0 0 1 11.6-3"/><path d="M15.6 1.8v3.9h-3.9"/><path d="M16.5 11.5a6.5 6.5 0 0 1-11.6 3"/><path d="M4.4 18.2v-3.9h3.9"/></svg><span id="flipLab">Words</span><b id="wordBadge" hidden></b></button>
+  <button type="button" id="newBookBtn" class="nb"><span class="pl" aria-hidden="true">+</span><span id="nbLab">New book</span></button>
 </div></header>
 
 <main class="wrap">
   <section class="view" id="v-review">
-    <div class="phead"><h2>Today</h2>
-      <div class="row"><label for="revBook" class="sr">Showing</label><select id="revBook" style="width:auto;max-width:100%"></select>
+    <div class="phead"><h2 id="revTitle">Today</h2>
+      <div class="row" id="revTools"><label for="revBook" class="sr">Showing</label><select id="revBook" style="width:auto;max-width:100%"></select>
       <button type="button" class="sm fbtn" id="factBtn" aria-expanded="false" aria-controls="factBox" hidden><span class="sw" aria-hidden="true"></span>Fact of the day</button></div></div>
+    <form class="panel wcap" id="wcap" autocomplete="off" hidden>
+      <div class="row"><label for="wIn" class="sr">A word to learn</label><input id="wIn" placeholder="A word you just met…" maxlength="60" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="pri" type="submit">Add</button></div>
+      <div class="hint" id="wHint" role="status">Type it, press Enter, keep reading. Claude fills in the card.</div>
+    </form>
     <div class="fact" id="factBox" role="region" aria-label="Fact of the day" aria-live="polite" hidden></div>
     <div class="stage" id="stage"></div>
     <div class="secth"><h3>Your boxes</h3><span class="stats" id="stats"></span></div>
     <div class="box" id="box" role="list" aria-label="Leitner box"></div>
+    <div id="wordsSec" hidden>
+      <div class="secth"><h3>Your words</h3><span class="stats" id="wStats"></span></div>
+      <div class="wlist" id="wlist"></div>
+    </div>
     <div class="foot">
       <label for="missRule">When I miss a card</label>
       <select id="missRule" style="width:auto;max-width:100%"><option value="reset">Back to Box 1</option><option value="down">Down one box</option></select>
@@ -351,7 +385,7 @@ try{const r=localStorage.getItem('shelf-recall-miss');if(r==='down'||r==='reset'
 function showRule(){$('missRule').value=missRule;$('ruleLede').textContent='Cards you get right move up a box and come back less often. Miss one and it '+(missRule==='down'?'drops back one box.':'returns to Box 1.')}
 let books=[], ready=false, mode='local', ref=null, sample=null;
 let queue=[], qi=0, shown=false, missedOnce=new Set(), tally={ok:0,miss:0}, inSession=false;
-let drafts=[], src='notes', editing=null, confirmDel=null;
+let drafts=[], src='notes', editing=null, confirmDel=null, side='books';
 
 function sampleBook(){
   const t=Date.now(), mk=(q,a,box,dd)=>({id:uid(),q,a,ch:'Ch. 3, Collision at Cajamarca',box,due:today()+dd*DAY,created:t});
@@ -419,30 +453,36 @@ async function init(){
 }
 
 /* ---------- helpers ---------- */
-const allCards=()=>books.flatMap(b=>b.cards.map(c=>({b,c})));
+// The word deck lives in the same store as a special "book" with id __words; the shelf is every real book.
+const WID='__words', shelf=()=>books.filter(b=>!b.words), wordBook=()=>books.find(b=>b.words);
+const shelfCards=()=>shelf().flatMap(b=>b.cards.map(c=>({b,c})));
+const wordCards=()=>{const wb=wordBook();return wb?wb.cards.filter(c=>c.st==='ready').map(c=>({b:wb,c})):[]};
+const allCards=()=>side==='words'?wordCards():shelfCards();
 const find=(bid,cid)=>{const b=books.find(x=>x.id===bid);return b&&{b,c:b.cards.find(x=>x.id===cid)}};
 const isDue=c=>c.due<=Date.now();
 function when(t){const d=Math.round((t-today())/DAY);return d<=0?'today':d===1?'tomorrow':'in '+d+' days'}
 
 /* ---------- review ---------- */
 function renderBox(){
-  const f=$('revBook').value, list=allCards().filter(x=>!f||x.b.id===f);
-  const tot=list.length, bname=f?(books.find(b=>b.id===f)?.title||'This book'):'All books';
+  const f=side==='words'?'':$('revBook').value, list=allCards().filter(x=>!f||x.b.id===f);
+  const tot=list.length, bname=side==='words'?'word':f?(books.find(b=>b.id===f)?.title||'This book'):'All books';
+  const unit=side==='words'?'word':'card';
   $('box').innerHTML=BOXES.map(n=>{
     const inB=list.filter(x=>x.c.box===n), due=inB.filter(x=>isDue(x.c)).length, raw=tot?inB.length/tot*100:0;
     const pct=raw>0&&raw<1?'<1%':Math.round(raw)+'%', every='every '+(IV[n-1]===1?'day':IV[n-1]+' days');
-    return `<div class="cmp" role="listitem" aria-label="Box ${n}: ${pct} of ${esc(bname)} cards, ${inB.length} card${inB.length===1?'':'s'}${due?', '+due+' due':''}, ${every}"><div class="top"><b>Box ${n}</b>${due?`<span class="d">${due} due</span>`:''}</div><div class="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/>${raw>0?`<circle class="fl" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${raw.toFixed(2)} 100"/>`:''}</svg><span>${pct}</span></div><div class="l" aria-hidden="true"><b>${inB.length} card${inB.length===1?'':'s'}</b><small>${IV[n-1]===1?'Daily':'Every '+IV[n-1]+' days'}</small></div></div>`}).join('');
+    return `<div class="cmp" role="listitem" aria-label="Box ${n}: ${pct} of ${esc(bname)} cards, ${inB.length} card${inB.length===1?'':'s'}${due?', '+due+' due':''}, ${every}"><div class="top"><b>Box ${n}</b>${due?`<span class="d">${due} due</span>`:''}</div><div class="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/>${raw>0?`<circle class="fl" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${raw.toFixed(2)} 100"/>`:''}</svg><span>${pct}</span></div><div class="l" aria-hidden="true"><b>${inB.length} ${unit}${inB.length===1?'':'s'}</b><small>${IV[n-1]===1?'Daily':'Every '+IV[n-1]+' days'}</small></div></div>`}).join('');
   const due=list.filter(x=>isDue(x.c)).length, next=list.filter(x=>!isDue(x.c)).sort((a,b)=>a.c.due-b.c.due)[0];
-  $('stats').textContent=`${list.length} card${list.length===1?'':'s'} · ${list.filter(x=>x.c.box===N).length} in Box ${N}`;
-  const all=allCards().filter(x=>isDue(x.c)).length, bd=$('dueBadge');bd.hidden=!all;bd.textContent=all;
+  $('stats').textContent=`${list.length} ${unit}${list.length===1?'':'s'} · ${list.filter(x=>x.c.box===N).length} in Box ${N}`;
+  const all=shelfCards().filter(x=>isDue(x.c)).length, bd=$('dueBadge');bd.hidden=!all;bd.textContent=all;
+  const wd=wordCards().filter(x=>isDue(x.c)).length, wbd=$('wordBadge');wbd.hidden=!wd||side==='words';wbd.textContent=wd;
 }
 function renderBookSel(){
   const s=$('revBook'),v=s.value;
-  s.innerHTML='<option value="">All books</option>'+books.map(b=>`<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');
+  s.innerHTML='<option value="">All books</option>'+shelf().map(b=>`<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');
   s.value=books.some(b=>b.id===v)?v:'';
 }
 function startSession(){
-  const f=$('revBook').value;
+  const f=side==='words'?'':$('revBook').value;
   queue=allCards().filter(x=>isDue(x.c)&&(!f||x.b.id===f)).map(x=>({bid:x.b.id,cid:x.c.id}));
   for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}
   qi=0;shown=false;missedOnce=new Set();tally={ok:0,miss:0};inSession=true;renderStage();
@@ -451,19 +491,34 @@ function renderStage(){
   const st=$('stage');
   if(!ready){st.innerHTML='<div class="empty">Opening your deck…</div>';return}
   if(!inSession){
-    const f=$('revBook').value, due=allCards().filter(x=>isDue(x.c)&&(!f||x.b.id===f)).length;
+    const f=side==='words'?'':$('revBook').value, due=allCards().filter(x=>isDue(x.c)&&(!f||x.b.id===f)).length;
+    if(side==='words'){const nx=allCards().filter(x=>!isDue(x.c)).sort((a,b)=>a.c.due-b.c.due)[0];
+      const wait=(wordBook()?.cards||[]).filter(c=>c.st==='pending').length;
+      st.innerHTML=!allCards().length?(wait?`<div class="hero"><div><div class="t">Card${wait>1?'s':''} on the way</div><p>${wait} word${wait>1?'s are':' is'} waiting for ${sample?'Claude to write the card':'Claude, next time it’s available'}. Keep reading.</p></div></div>`:'<div class="hero"><div><div class="t">No words yet</div><p>When a word stops you mid-chapter, jot it above. Its card will be waiting here.</p></div></div>')
+        :due?`<div class="hero"><div><div class="big">${due}<span>word${due>1?'s':''} due</span></div><p>About ${Math.max(1,Math.round(due*.25))} minute${due>4?'s':''}</p></div><button class="pri" id="go">Start review</button></div>`
+        :`<div class="hero"><div><div class="t">All caught up</div><p>${nx?'Next word is due '+when(nx.c.due)+'. ':''}Read on, and jot the next word that stops you.</p></div></div>`;
+      $('go')&&($('go').onclick=startSession);return}
     if(!allCards().length){st.innerHTML='<div class="hero"><div><div class="t">Your box is empty</div><p>Add a book and a few cards to start.</p></div><a class="btn pri" href="#add">Add cards</a></div>';return}
     const nb=new Set(allCards().filter(x=>!f||x.b.id===f).map(x=>x.b.id)).size, nx=allCards().filter(x=>!isDue(x.c)&&(!f||x.b.id===f)).sort((a,b)=>a.c.due-b.c.due)[0];
     st.innerHTML=due?`<div class="hero"><div><div class="big">${due}<span>card${due>1?'s':''} due</span></div><p>About ${Math.max(1,Math.round(due*.3))} minute${due>3?'s':''}${f?'':` · from ${nb} book${nb>1?'s':''}`}</p></div><button class="pri" id="go">Start review</button></div>`
       :`<div class="hero"><div><div class="t">All caught up</div><p>${nx?'Next card is due '+when(nx.c.due)+'. ':''}Read on, then add the next chapter.</p></div><a class="btn" href="#add">Add cards</a></div>`;
     $('go')&&($('go').onclick=startSession);return}
   if(qi>=queue.length){
-    st.innerHTML=`<div class="fc" style="text-align:center;justify-content:center"><h3 style="font-size:30px">Session done</h3><p style="margin:10px 0 0"><span class="ok"><b>${tally.ok}</b> got</span> &nbsp;·&nbsp; <span class="miss"><b>${tally.miss}</b> missed</span></p><p class="lede">Missed cards are ${missRule==='down'?'down one box':'back in Box 1'} and due tomorrow.</p>${sample&&books.length?'<div class="fact" id="doneFact" aria-live="polite"></div>':''}<div class="acts" style="justify-content:center"><button id="done" style="flex:0 0 auto">Back to the box</button></div></div>`;
+    st.innerHTML=`<div class="fc" style="text-align:center;justify-content:center"><h3 style="font-size:30px">Session done</h3><p style="margin:10px 0 0"><span class="ok"><b>${tally.ok}</b> got</span> &nbsp;·&nbsp; <span class="miss"><b>${tally.miss}</b> missed</span></p><p class="lede">Missed cards are ${missRule==='down'?'down one box':'back in Box 1'} and due tomorrow.</p>${sample&&shelf().length&&side==='books'?'<div class="fact" id="doneFact" aria-live="polite"></div>':''}<div class="acts" style="justify-content:center"><button id="done" style="flex:0 0 auto">Back to the box</button></div></div>`;
     $('done').onclick=()=>{inSession=false;renderStage()};renderBox();
     renderFact();return}
   const it=find(queue[qi].bid,queue[qi].cid);
   if(!it||!it.c){qi++;renderStage();return}
   const {b,c}=it;
+  if(b.words){
+    st.innerHTML=`<div class="prog"><i style="width:${qi/queue.length*100}%"></i></div>
+  <article class="fc" aria-live="polite"><div class="meta"><span>Word</span><span style="white-space:nowrap">Box ${c.box} · ${qi+1} of ${queue.length}</span></div>
+  <div class="q word">${esc(c.w)}${c.pos?`<span class="pos">${esc(c.pos)}</span>`:''}</div>
+  ${shown?`<div class="a"><mark>${esc(c.a)}</mark>${c.ex?`<p class="ex">“${esc(c.ex)}”</p>`:''}</div>`:''}
+  <div class="acts">${shown?'<button id="bMiss" class="danger">Missed it</button><button id="bOk" class="pri">Got it</button>':'<button id="bShow" class="pri">Show definition</button>'}</div></article>
+  <div class="keys">${shown?'Keys: 1 missed · 2 got it':'Key: space to show the definition'}</div>`;
+    if(shown){$('bMiss').onclick=()=>grade(false);$('bOk').onclick=()=>grade(true)}else $('bShow').onclick=()=>{shown=true;renderStage()};
+    return}
   st.innerHTML=`<div class="prog"><i style="width:${qi/queue.length*100}%"></i></div>
   <article class="fc" aria-live="polite"><div class="meta"><span>${esc(b.title)}${c.ch?' · '+esc(c.ch):''}</span><span style="white-space:nowrap">Box ${c.box} · ${qi+1} of ${queue.length}</span></div>
   <div class="q">${esc(c.q)}</div>
@@ -481,14 +536,14 @@ function grade(ok){
     c.seen=(c.seen||0)+1;if(ok)c.right=(c.right||0)+1;
     save(it.b);
   }
-  qi++;shown=false;renderBox();renderStage();
+  qi++;shown=false;renderBox();renderWords();renderStage();
 }
 document.addEventListener('keydown',e=>{
-  if(!inSession||location.hash.replace('#','')!=='review'&&location.hash||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(!inSession||!['review','words',''].includes(location.hash.replace('#',''))||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(!shown&&(e.key===' '||e.key==='Enter')){if(e.target.closest?.('button, a, input, textarea, select, summary'))return;e.preventDefault();shown=true;renderStage()}
   else if(shown&&e.key==='1')grade(false);else if(shown&&e.key==='2')grade(true);
 });
-$('newBookBtn').onclick=()=>{location.hash='add';$('bookSel').value='__new';$('newBook').hidden=false;setTimeout(()=>$('nbTitle').focus(),0)};
+$('newBookBtn').onclick=()=>{if(side==='words'){$('wIn').focus();return}location.hash='add';$('bookSel').value='__new';$('newBook').hidden=false;setTimeout(()=>$('nbTitle').focus(),0)};
 $('missRule').onchange=e=>{missRule=e.target.value==='down'?'down':'reset';showRule();try{localStorage.setItem('shelf-recall-miss',missRule)}catch(err){}if(profRef)profRef.set({missRule}).catch(()=>setSync('Couldn\u2019t save that setting just now.',true))};
 showRule();
 $('revBook').onchange=()=>{inSession=false;renderBox();renderStage()};
@@ -532,8 +587,8 @@ function ensureFact(force){
   factBusy=(async()=>{
     if(factLoad)await factLoad;
     if(!force&&factToday())return fact;
-    if(!sample||!books.length)return null;
-    const withCards=books.filter(b=>b.cards.length), pool0=withCards.length?withCards:books;
+    if(!sample||!shelf().length)return null;
+    const withCards=shelf().filter(b=>b.cards.length), pool0=withCards.length?withCards:shelf();
     const pool=pool0.length>1&&fact?pool0.filter(b=>b.id!==fact.bookId):pool0;
     const b=pool[Math.floor(Math.random()*pool.length)], recent=(Array.isArray(fact?.recent)?fact.recent:[]).filter(t=>typeof t==='string').slice(-6);
     const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),60000);
@@ -563,7 +618,7 @@ function factBody(where){
   return head+'<p class="fl">Today\u2019s fact hasn\u2019t loaded yet.</p><div class="fa"><button type="button" class="sm ghost" data-fact="retry">Get today\u2019s fact</button></div>';
 }
 function renderFact(){
-  const on=!!sample&&ready&&books.length>0, btn=$('factBtn'), p=$('factBox'), d=$('doneFact');
+  const on=!!sample&&ready&&shelf().length>0&&side==='books', btn=$('factBtn'), p=$('factBox'), d=$('doneFact');
   // Auto-fetch when a fact is on screen but today's is missing (e.g. after midnight). Throttled so it can never loop.
   if(on&&(factOpen||d)&&!factToday()&&!factBusy&&Date.now()-factErrAt>120000&&Date.now()-factAutoAt>15000){factAutoAt=Date.now();ensureFact()}
   btn.hidden=!on;btn.setAttribute('aria-expanded',String(on&&factOpen));
@@ -582,8 +637,8 @@ document.addEventListener('click',e=>{
 /* ---------- add ---------- */
 function renderAdd(){
   const s=$('bookSel'),v=s.value;
-  s.innerHTML=books.map(b=>`<option value="${esc(b.id)}">${esc(b.title)}${b.author?' — '+esc(b.author):''}</option>`).join('')+'<option value="__new">+ New book…</option>';
-  s.value=v&&(v==='__new'||books.some(b=>b.id===v))?v:(books.find(b=>!b.sample)?.id||'__new');
+  s.innerHTML=shelf().map(b=>`<option value="${esc(b.id)}">${esc(b.title)}${b.author?' — '+esc(b.author):''}</option>`).join('')+'<option value="__new">+ New book…</option>';
+  s.value=v&&(v==='__new'||shelf().some(b=>b.id===v))?v:(shelf().find(b=>!b.sample)?.id||'__new');
   $('newBook').hidden=s.value!=='__new';
   const chap=src==='chapter';
   $('mNotes').setAttribute('aria-pressed',!chap);$('mChap').setAttribute('aria-pressed',chap);
@@ -673,9 +728,9 @@ $('saveDrafts').onclick=()=>{
 /* ---------- library ---------- */
 function renderLib(){
   const q=$('search').value.trim().toLowerCase(), el=$('books');
-  if(!books.length){el.innerHTML='<div class="empty"><h3>No books yet</h3><p><a href="#add">Add your first book</a>.</p></div>';return}
+  if(!shelf().length){el.innerHTML='<div class="empty"><h3>No books yet</h3><p><a href="#add">Add your first book</a>.</p></div>';return}
   const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.b));
-  el.innerHTML=books.map(b=>{
+  el.innerHTML=shelf().map(b=>{
     const cs=b.cards.filter(c=>!q||(c.q+' '+c.a+' '+(c.ch||'')).toLowerCase().includes(q));
     if(q&&!cs.length&&!b.title.toLowerCase().includes(q))return '';
     const tot=b.cards.length||1, due=b.cards.filter(isDue).length;
@@ -720,21 +775,119 @@ $('books').addEventListener('click',e=>{
   render();
 });
 
-/* ---------- routing ---------- */
-function route(){
-  const v=['review','add','library'].includes(location.hash.slice(1))?location.hash.slice(1):'review';
-  for(const k of ['review','add','library']){$('v-'+k).hidden=k!==v;$('n-'+k).toggleAttribute('aria-current',k===v);if(k===v)$('n-'+k).setAttribute('aria-current','page')}
-  moveLens(true);
+/* ---------- words: jot now, Claude defines later ---------- */
+const clip=(s,n)=>typeof s==='string'?s.replace(/\s+/g,' ').trim().slice(0,n):'';
+function wordPrompt(w){
+  return `You write vocabulary flashcards for a reader of non-fiction and history. While reading, they met this word or phrase and want to learn it: "${w}".
+Give the sense a reader of non-fiction would most likely have met. Keep it plain and exact.
+- "word": the word as it should be written (fix obvious misspellings; keep phrases as phrases).
+- "pos": part of speech, e.g. noun, verb, adjective, phrase.
+- "def": one clear definition, under 25 words. Do not use the word itself in the definition.
+- "ex": one short, natural example sentence using the word, under 20 words.
+If it is not a real word or phrase you can define with confidence, set "ok" to false and put a short note in "def".
+Reply with JSON only: {"ok":true,"word":"","pos":"","def":"","ex":""}`;
 }
+let defBusy=null, defWaitUntil=0;
+async function defineNext(){
+  if(defBusy||!sample||!ready||Date.now()<defWaitUntil)return;
+  const c0=wordBook()?.cards.find(x=>x.st==='pending');if(!c0)return;
+  defBusy=c0.id;renderWords();
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
+  let next=true;
+  try{
+    const v=await sample.json(wordPrompt(c0.w),{signal:ctl.signal,modelTier:'default'});
+    const wb=wordBook(),c=wb?.cards.find(x=>x.id===c0.id);
+    if(c&&c.st==='pending'){
+      const def=clip(v?.def,240);
+      if(v?.ok!==false&&def){c.w=clip(v.word,60)||c.w;c.q=c.w;c.pos=clip(v.pos,24).toLowerCase();c.a=def;c.ex=clip(v.ex,200);c.st='ready';c.box=1;c.due=today()}
+      else{c.st='failed';c.note=def||'Claude couldn’t find this word.'}
+      save(wb);
+    }
+  }catch(err){
+    next=false;
+    if(err?.code==='not_granted'){sample=null;renderAdd()}
+    else{
+      defWaitUntil=Date.now()+(err?.code==='rate_limited'?60000:15000);setTimeout(defineNext,defWaitUntil-Date.now()+500);
+      const wb=wordBook(),c=wb?.cards.find(x=>x.id===c0.id);
+      if(c&&err?.code!=='rate_limited'&&(c.tries=(c.tries||0)+1)>=3){c.st='failed';c.note='Couldn’t reach Claude. Try again later.';save(wb)}
+    }
+  }finally{clearTimeout(tm);defBusy=null}
+  if(!inSession)renderStage();render();if(next)defineNext();
+}
+function addWord(raw){
+  const w=clip(raw,60).replace(/^["'“‘]+|["'”’.,;:!?]+$/g,'');
+  if(!w)return 'Type a word first.';
+  let wb=wordBook();
+  if(wb?.cards.some(c=>c.w.toLowerCase()===w.toLowerCase()))return `“${w}” is already in your words.`;
+  if(!wb){wb={id:WID,words:true,title:'Words',cards:[]};books.push(wb)}
+  wb.cards.push({id:uid(),w,q:w,a:'',st:'pending',box:1,due:today(),created:Date.now()});
+  save(wb);render();defineNext();
+  return '';
+}
+$('wcap').onsubmit=e=>{
+  e.preventDefault();
+  const w=$('wIn').value,err=addWord(w),h=$('wHint');
+  h.classList.toggle('err',!!err);
+  h.textContent=err||(sample?`Got it. “${clip(w,60)}” will be ready to study.`:`Saved. It’ll be defined next time Claude is available.`);
+  if(!err)$('wIn').value='';$('wIn').focus();
+};
+function renderWords(){
+  const wb=wordBook(),cs=(wb?.cards||[]).slice().sort((a,b)=>(b.created||0)-(a.created||0));
+  $('wordsSec').hidden=side!=='words'||!cs.length;
+  if(side!=='words')return;
+  const ready=cs.filter(c=>c.st==='ready').length,waiting=cs.filter(c=>c.st==='pending').length;
+  $('wStats').textContent=`${cs.length} word${cs.length===1?'':'s'}${waiting?` · ${waiting} being defined`:''}`;
+  $('wlist').innerHTML=cs.map(c=>{
+    const d=c.st==='ready'?`<div class="wd">${esc(c.a)}</div>`
+      :c.st==='failed'?`<div class="wd err">${esc(c.note||'Couldn’t define this word.')}</div>`
+      :`<div class="wd wait">${defBusy===c.id?'Claude is writing this card…':sample?'Waiting to be defined…':'Will be defined next time Claude is available.'}</div>`;
+    return `<div class="wrow"><div class="ww"><b>${esc(c.w)}</b>${c.pos?`<i>${esc(c.pos)}</i>`:''}</div>${d}<div class="wb">${c.st==='ready'?`Box ${c.box} · ${isDue(c)?'due now':when(c.due)}`:''}</div><div class="acts3">${c.st==='failed'?`<button class="sm ghost" data-w="retry" data-id="${esc(c.id)}">Try again</button>`:''}<button class="sm ghost danger" data-w="del" data-id="${esc(c.id)}" aria-label="Delete ${esc(c.w)}">Delete</button></div></div>`}).join('');
+}
+$('wlist').addEventListener('click',e=>{
+  const t=e.target.closest('[data-w]');if(!t)return;
+  const wb=wordBook(),c=wb?.cards.find(x=>x.id===t.dataset.id);if(!c)return;
+  if(t.dataset.w==='del')wb.cards=wb.cards.filter(x=>x!==c);
+  else{c.st='pending';c.tries=0;delete c.note;defWaitUntil=0}
+  save(wb);render();defineNext();
+});
+
+/* ---------- routing ---------- */
+let routed=false;
+function route(){
+  const h=location.hash.slice(1), v=['review','add','library','words'].includes(h)?h:'review', ns=v==='words'?'words':'books';
+  const apply=()=>{
+    if(side!==ns){side=ns;inSession=false}
+    document.documentElement.dataset.side=side;
+    const view=v==='words'?'review':v;
+    for(const k of ['review','add','library']){$('v-'+k).hidden=k!==view;$('n-'+k).removeAttribute('aria-current');if(k===v)$('n-'+k).setAttribute('aria-current','page')}
+    const w=side==='words';
+    $('revTitle').textContent=w?'Words':'Today';$('revTools').hidden=w;$('wcap').hidden=!w;$('factBox').hidden=w||!factOpen;
+    $('flipLab').textContent=w?'Books':'Words';$('flipBtn').setAttribute('aria-label',w?'Flip back to your books':'Flip to your word deck');
+    $('nbLab').textContent=w?'New word':'New book';
+    moveLens(true);render();
+  };
+  const m=document.querySelector('main');
+  if(routed&&side!==ns&&m.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const d=ns==='words'?1:-1;
+    m.animate([{transform:'perspective(1600px) rotateY(0)',opacity:1},{transform:`perspective(1600px) rotateY(${90*d}deg)`,opacity:.4}],{duration:190,easing:'cubic-bezier(.4,0,1,1)'}).finished.then(()=>{
+      apply();window.scrollTo(0,0);
+      m.animate([{transform:`perspective(1600px) rotateY(${-90*d}deg)`,opacity:.4},{transform:'perspective(1600px) rotateY(0)',opacity:1}],{duration:260,easing:'cubic-bezier(0,0,.2,1)'});
+      if(ns==='words'&&matchMedia('(hover: hover)').matches)$('wIn').focus();
+    });
+  }else apply();
+  routed=true;
+}
+$('flipBtn').onclick=()=>{location.hash=side==='words'?'review':'words'};
 let lensAt=null;
 function moveLens(squish){
-  const a=document.querySelector('nav a[aria-current]'),l=$('lens');if(!a||!l)return;
+  const a=document.querySelector('nav a[aria-current]'),l=$('lens');if(!l)return;
+  l.style.opacity=a?'':'0';if(!a){lensAt=null;return}
   l.style.width=a.offsetWidth+'px';l.style.transform='translateX('+a.offsetLeft+'px)';
   if(squish&&lensAt&&lensAt!==a.id&&l.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)l.animate([{scale:'1 1'},{scale:'1.14 .86'},{scale:'.97 1.03'},{scale:'1 1'}],{duration:560,easing:'ease-out'});
   lensAt=a.id;
 }
 const lensRO=new ResizeObserver(()=>moveLens(false));lensRO.observe($('nav'));
-function render(){renderBookSel();renderBox();renderFact();if(!inSession||!ready)renderStage();if(!document.activeElement?.matches('#v-add input,#v-add textarea,#v-add select'))renderAdd();if(!$('v-library').contains(document.activeElement)||document.activeElement===$('search')||document.activeElement.tagName==='BUTTON')renderLib()}
+function render(){renderBookSel();renderBox();renderFact();renderWords();defineNext();if(!inSession||!ready)renderStage();if(!document.activeElement?.matches('#v-add input,#v-add textarea,#v-add select'))renderAdd();if(!$('v-library').contains(document.activeElement)||document.activeElement===$('search')||document.activeElement.tagName==='BUTTON')renderLib()}
 
 /* ---------- glass dropdowns ---------- */
 const SELV=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');

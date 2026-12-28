@@ -20,6 +20,7 @@ Built as a single web page and published as a Claude artifact.
 - **Make cards from your notes.** Paste highlights or a summary, and Claude writes question-and-answer cards using only what's in your notes.
 - **Make cards from a chapter name.** Type a chapter, such as "Chapter 3, Collision at Cajamarca", and Claude writes cards from what it already knows about the book. It's told to say so when it doesn't know a book well rather than guess.
 - **Review every draft first.** Edit or untick any card before it's added. AI output never goes into the deck unchecked.
+- **Words, on the flip side.** Met a word you don't know? Flip the page over with the Words button, type it and press Enter. Claude writes the card in the background (part of speech, a short definition and an example sentence), and your words get their own Leitner box, bound in oxblood instead of green.
 - **Library.** Search, edit, reset or delete cards. Each book gets an automatic cloth-style cover, or you can upload a photo of the real one.
 - **Saved to your account.** Cards sync privately to each person's Claude account, with the browser as a fallback.
 
@@ -61,6 +62,7 @@ The review schedule comes from one line, `IV=[1,2,4,8,16,30]`, which lists the d
 - Restyled the app in a "liquid glass" look inspired by iOS: frosted translucent panels, a sliding lens that follows the selected tab, springy animations, and a slow lava-lamp background of colored blobs that rise and sink (paused when the device asks for reduced motion). Replaced the browser's built-in dropdowns with matching glass menus that work with the mouse and keyboard. Tried first as a separate preview page so the live app stayed untouched until the look was approved.
 - Added screenshots to the README, taken automatically with sample data and saved as small images.
 - Redesigned the look to be minimal and professional, in colors taken from an old library: parchment page, ivory cards, ink-brown text, bottle-green accent, brass for cards that are due and oxblood for misses, with a walnut "reading room at night" dark mode. Headings and card questions use a serif face, like a book publisher's. The Review screen now leads with a large "cards due" panel and Start button, and the flashcard appears there during a session; box tiles, stats and intro text were trimmed. The liquid glass panels and lava lamp background were removed. Several backgrounds were tried on a separate preview page first (glass over soft colour, a lattice, procedurally drawn marble and carved ornament, soft light with grain) before settling on plain solid surfaces.
+- Added a word deck on the flip side of the app: jot a word while reading, and Claude fills in its definition card in the background for review in the same six-box schedule. Words that can't be defined say so with a Try again button, and words jotted without Claude wait and are defined the next time it's available. Built on a separate `word-deck` branch.
 
 ## Running it
 
