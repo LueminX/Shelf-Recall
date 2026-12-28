@@ -259,7 +259,8 @@ input,textarea,select{background:light-dark(#fffdf9,#18140f)}
 :root[data-side=words] .wrow{background:none;border:0;border-radius:0;border-top:1px solid var(--sep);padding:14px 20px}
 :root[data-side=words] .wrow:first-child{border-top:0}
 .wrow .ww b{font-weight:600}.wrow .ww i{font:italic 400 14px var(--serif);color:var(--mute)}
-.wrow .wd{font:400 15px/1.45 var(--serif)}.wrow .wd.wait{font-family:var(--sys);font-size:13px}
+.wrow .wd{font:400 15px/1.45 var(--serif)}
+.wrow .typed{display:block;font-size:11px;color:var(--mute);margin-top:2px}.wrow .wd.wait{font-family:var(--sys);font-size:13px}
 :root[data-side=words] ::selection{background:light-dark(rgba(122,46,38,.16),rgba(227,169,156,.25))}
 .flipbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 12px;font-size:14px}
 .flipbtn svg{width:16px;height:16px;flex:none}
@@ -794,11 +795,11 @@ const clip=(s,n)=>typeof s==='string'?s.replace(/\s+/g,' ').trim().slice(0,n):''
 function wordPrompt(w){
   return `You write vocabulary flashcards for a reader of non-fiction and history. While reading, they met this word or phrase and want to learn it: "${w}".
 Give the sense a reader of non-fiction would most likely have met. Keep it plain and exact.
-- "word": the word as it should be written (fix obvious misspellings; keep phrases as phrases).
+- "word": the word spelled correctly. They type fast and often misspell. If it is misspelled, typo'd or half-remembered, always correct it to the closest real word or phrase a reader of non-fiction most likely meant, and define that word. Keep phrases as phrases.
 - "pos": part of speech, e.g. noun, verb, adjective, phrase.
 - "def": one clear definition, under 25 words. Do not use the word itself in the definition.
 - "ex": one short, natural example sentence using the word, under 20 words.
-If it is not a real word or phrase you can define with confidence, set "ok" to false and put a short note in "def".
+Only if it is pure gibberish with no plausible real word close to it, set "ok" to false and put a short note in "def". A misspelling is never a reason to set "ok" to false.
 Reply with JSON only: {"ok":true,"word":"","pos":"","def":"","ex":""}`;
 }
 let defBusy=null, defWaitUntil=0;
@@ -813,7 +814,9 @@ async function defineNext(){
     const wb=wordBook(),c=wb?.cards.find(x=>x.id===c0.id);
     if(c&&c.st==='pending'){
       const def=clip(v?.def,240);
-      if(v?.ok!==false&&def){c.w=clip(v.word,60)||c.w;c.q=c.w;c.pos=clip(v.pos,24).toLowerCase();c.a=def;c.ex=clip(v.ex,200);c.st='ready';c.box=1;c.due=today()}
+      const fixed=clip(v?.word,60);
+      if(v?.ok!==false&&def&&fixed&&fixed.toLowerCase()!==c.w.toLowerCase()&&wb.cards.some(x=>x!==c&&x.w.toLowerCase()===fixed.toLowerCase())){wb.cards=wb.cards.filter(x=>x!==c);save(wb);render();if(next)defineNext();return}
+      if(v?.ok!==false&&def){if(fixed&&fixed.toLowerCase()!==c.w.toLowerCase())c.typed=c.w;c.w=fixed||c.w;c.q=c.w;c.pos=clip(v.pos,24).toLowerCase();c.a=def;c.ex=clip(v.ex,200);c.st='ready';c.box=1;c.due=today()}
       else{c.st='failed';c.note=def||'Claude couldn’t find this word.'}
       save(wb);
     }
@@ -855,7 +858,7 @@ function renderWords(){
     const d=c.st==='ready'?`<div class="wd">${esc(c.a)}</div>`
       :c.st==='failed'?`<div class="wd err">${esc(c.note||'Couldn’t define this word.')}</div>`
       :`<div class="wd wait">${defBusy===c.id?'Claude is writing this card…':sample?'Waiting to be defined…':'Will be defined next time Claude is available.'}</div>`;
-    return `<div class="wrow"><div class="ww"><b>${esc(c.w)}</b>${c.pos?`<i>${esc(posAb(c.pos))}</i>`:''}</div>${d}<div class="wb">${c.st==='ready'?`Box ${c.box} · ${isDue(c)?'due now':when(c.due)}`:''}</div><div class="acts3">${c.st==='failed'?`<button class="sm ghost" data-w="retry" data-id="${esc(c.id)}">Try again</button>`:''}<button class="sm ghost danger" data-w="del" data-id="${esc(c.id)}" aria-label="Delete ${esc(c.w)}">Delete</button></div></div>`}).join('');
+    return `<div class="wrow"><div class="ww"><b>${esc(c.w)}</b>${c.pos?`<i>${esc(posAb(c.pos))}</i>`:''}${c.typed?`<small class="typed">you typed “${esc(c.typed)}”</small>`:''}</div>${d}<div class="wb">${c.st==='ready'?`Box ${c.box} · ${isDue(c)?'due now':when(c.due)}`:''}</div><div class="acts3">${c.st==='failed'?`<button class="sm ghost" data-w="retry" data-id="${esc(c.id)}">Try again</button>`:''}<button class="sm ghost danger" data-w="del" data-id="${esc(c.id)}" aria-label="Delete ${esc(c.w)}">Delete</button></div></div>`}).join('');
 }
 $('wlist').addEventListener('click',e=>{
   const t=e.target.closest('[data-w]');if(!t)return;
